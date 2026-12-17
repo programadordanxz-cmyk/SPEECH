@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma de Videos Global Visa | Producción Audiovisual</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#090E1A',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#1E3A8A',
+            },
+            gold: {
+              700: '#B45309',
+              600: '#D97706',
+              500: '#C5A059',
+              100: '#FEF3C7',
+              50: '#FFFBEB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Notificación Toast Flotante (Reemplaza cualquier uso de alert) -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white border border-amber-500/40 shadow-2xl rounded-xl px-5 py-3.5 flex items-center gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+      <span id="toastMessage" class="text-sm font-medium tracking-wide">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- Modal Teleprompter / Lectura Ejecutiva -->
+  <div id="teleprompterModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-sm flex flex-col">
+    <!-- Barra superior del Teleprompter -->
+    <div class="border-b border-slate-800 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 bg-slate-900">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded bg-amber-600/20 border border-amber-500/40 text-amber-400 text-xs font-bold uppercase tracking-wider">Modo Teleprompter</span>
+        <h3 id="tpTitle" class="text-white font-display font-bold text-base sm:text-lg truncate max-w-md">Guion 01</h3>
+      </div>
+
+      <!-- Controles de lectura -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
+          <button type="button" onclick="adjustFontSize(-2)" class="px-3 py-1.5 text-slate-300 hover:text-white text-xs font-semibold rounded transition">A-</button>
+          <span id="tpFontSizeLabel" class="px-2 text-xs text-slate-400 font-mono">28px</span>
+          <button type="button" onclick="adjustFontSize(2)" class="px-3 py-1.5 text-slate-300 hover:text-white text-xs font-semibold rounded transition">A+</button>
+        </div>
+
+        <button type="button" id="tpScrollToggle" onclick="toggleAutoScroll()" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold uppercase tracking-wider border border-blue-700 transition">
+          Iniciar Desplazamiento
+        </button>
+
+        <button type="button" onclick="closeTeleprompter()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold uppercase tracking-wider border border-slate-600 transition">
+          Cerrar Vista
+        </button>
+      </div>
+    </div>
+
+    <!-- Área de texto del Teleprompter -->
+    <div id="tpScrollArea" class="flex-1 overflow-y-auto px-6 sm:px-16 md:px-32 py-12 max-w-5xl mx-auto w-full space-y-10">
+      <div class="border-l-4 border-amber-500 pl-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">Gancho (0 - 5 segundos)</p>
+        <p id="tpGancho" class="text-white font-medium leading-relaxed" style="font-size: 28px;"></p>
+      </div>
+
+      <div class="border-l-4 border-blue-500 pl-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-400 mb-2">Desarrollo (5 - 28 segundos)</p>
+        <p id="tpDesarrollo" class="text-slate-100 font-medium leading-relaxed" style="font-size: 28px;"></p>
+      </div>
+
+      <div class="border-l-4 border-emerald-500 pl-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-2">Cierre Obligatorio (28 - 38 segundos)</p>
+        <p id="tpCierre" class="text-white font-medium leading-relaxed" style="font-size: 28px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO CORPORATIVO -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Identidad de marca y título -->
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-md bg-blue-950 border border-blue-800/80">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Dirección de Producción y Comunicación</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            Cronograma de Videos Global Visa
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl">
+            Guiones Estructurados de Producción Audiovisual (35 - 40 seg | 85 - 95 palabras)
+          </p>
+        </div>
+
+        <!-- Métricas Corporativas -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Volumen</p>
+            <p class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">15 Videos</p>
+            <p class="text-[11px] text-[#C5A059] font-medium">10 Estudio | 5 Calle</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Formatos</p>
+            <p class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">32 - 38s</p>
+            <p class="text-[11px] text-slate-300 font-medium">Estudio y Vox Pop</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Respaldo</p>
+            <p class="font-display text-lg sm:text-xl font-bold text-[#C5A059] mt-0.5">10 Años</p>
+            <p class="text-[11px] text-slate-300 font-medium">de Experiencia</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- BARRA DE SELECCIÓN RÁPIDA Y NAVEGACIÓN -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+      <!-- Pestañas de Filtro por Categoría -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="filterAllBtn" onclick="setCategoryFilter('all')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#0F172A] text-white shadow-sm transition">
+            Todos (15)
+          </button>
+          <button type="button" id="filterEstudioBtn" onclick="setCategoryFilter('Estudio')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Guiones en Estudio (10)
+          </button>
+          <button type="button" id="filterCalleBtn" onclick="setCategoryFilter('Entrevista en Calle')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Entrevistas en Calle (5)
+          </button>
+        </div>
+
+        <!-- Control para activar/desactivar resaltado de palabras clave -->
+        <button type="button" id="toggleKeywordsBtn" onclick="toggleKeywordHighlights()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#C5A059]/60 bg-amber-50/60 hover:bg-amber-100 text-slate-900 text-xs font-bold uppercase tracking-wider transition">
+          <span id="toggleKeywordsIndicator" class="w-2.5 h-2.5 rounded-full bg-[#C5A059]"></span>
+          <span id="toggleKeywordsText">Resaltado: Activo</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <label for="videoDropdown" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Selector de Guion y Cronograma Individual
+          </label>
+          <p class="text-xs text-slate-500">Seleccione una pieza audiovisual para inspeccionar su estructura temporal y palabras clave.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+          <select id="videoDropdown" onchange="selectVideo(Number(this.value))" class="w-full sm:w-96 bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition">
+            <!-- Opciones generadas dinámicamente -->
+          </select>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="navigateVideo(-1)" class="flex-1 sm:flex-none px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider transition">
+              Anterior
+            </button>
+            <button type="button" onclick="navigateVideo(1)" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-slate-900 hover:bg-blue-900 text-white text-xs font-bold uppercase tracking-wider transition">
+              Siguiente
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÁREA DE TRABAJO: LISTA LATERAL + DETALLE DEL VIDEO SELECCIONADO -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- PANEL LATERAL: ÍNDICE DE LOS VIDEOS FILTRADOS -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="font-display text-sm font-bold text-white uppercase tracking-wider">Cronograma de Videos Global Visa</h2>
+            <p id="sidebarSubtitle" class="text-xs text-slate-400 mt-0.5">Listado maestro de 15 guiones</p>
+          </div>
+          <span id="sidebarCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#C5A059]/20 text-[#C5A059] border border-[#C5A059]/40">
+            01 - 15
+          </span>
+        </div>
+
+        <div id="sidebarVideoList" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
+          <!-- Tarjetas de selección generadas por JS -->
+        </div>
+      </aside>
+
+      <!-- PANEL PRINCIPAL: CRONOGRAMA DE TIEMPOS Y SPEECH COMPLETO -->
+      <section class="lg:col-span-8 space-y-6">
+
+        <!-- Tarjeta de Cabecera del Video Activo y Cronograma de Tiempos -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-6">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="activeVideoBadge" class="px-3 py-1 rounded-md bg-blue-900 text-white text-xs font-bold uppercase tracking-wider">
+                  Video 01
+                </span>
+                <span id="activeVideoCategory" class="px-3 py-1 rounded-md bg-[#0F172A] text-[#C5A059] text-xs font-bold uppercase tracking-wider border border-[#C5A059]/40">
+                  Estudio
+                </span>
+                <span id="activeVideoFocus" class="px-3 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+                  Enfoque: Viajar en 2027
+                </span>
+                <span id="activeWordCount" class="px-3 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">
+                  0 palabras
+                </span>
+              </div>
+              <h2 id="activeVideoTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Estudio de Perfil y Área Fuerte
+              </h2>
+            </div>
+
+            <!-- Botones de Acción Ejecutiva -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" onclick="openTeleprompter()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold uppercase tracking-wider transition">
+                <svg class="w-4 h-4 text-blue-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Modo Lectura
+              </button>
+              <button type="button" onclick="copyFullSpeech()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copiar Speech Completo
+              </button>
+            </div>
+          </div>
+
+          <!-- CRONOGRAMA DE TIEMPOS DEL VIDEO (LÍNEA DE TIEMPO PROPORCIONAL) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="timelineHeading" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Cronograma de Tiempos del Video (Duración Total: 38 Segundos)
+              </h3>
+              <span id="timelineStyleNote" class="text-xs font-semibold text-slate-600">Ritmo Natural y Seguro</span>
+            </div>
+
+            <!-- Barra Visual Proporcional Dinámica -->
+            <div class="w-full h-12 rounded-xl overflow-hidden flex border border-slate-200 shadow-inner bg-slate-100">
+              <div id="timelineSegHook" style="width: 15%" class="bg-[#C5A059] text-slate-950 flex flex-col justify-center px-3 border-r border-amber-600/30 transition-all duration-300">
+                <span id="tlHookTitle" class="text-[10px] font-extrabold uppercase tracking-wider leading-none truncate">Gancho</span>
+                <span id="tlHookTime" class="text-xs font-extrabold mt-0.5 truncate">0 - 5s</span>
+              </div>
+              <div id="timelineSegDev" style="width: 59%" class="bg-[#0F172A] text-white flex flex-col justify-center px-4 border-r border-slate-700 transition-all duration-300">
+                <span id="tlDevTitle" class="text-[10px] font-bold uppercase tracking-wider text-[#C5A059] leading-none truncate">Desarrollo Estratégico</span>
+                <span id="tlDevTime" class="text-xs font-extrabold mt-0.5 truncate">5 - 28s</span>
+              </div>
+              <div id="timelineSegClose" style="width: 26%" class="bg-[#1E293B] text-white flex flex-col justify-center px-3 transition-all duration-300">
+                <span id="tlCloseTitle" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 leading-none truncate">Cierre</span>
+                <span id="tlCloseTime" class="text-xs font-extrabold mt-0.5 truncate">28 - 38s</span>
+              </div>
+            </div>
+
+            <!-- Leyenda de Palabras Fundamentales -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-600">
+              <div class="flex items-center gap-2">
+                <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-slate-900 font-bold border-b-2 border-amber-600">Palabra Fundamental</span>
+                <span>Términos clave de autoridad, servicio y conversión resaltados automáticamente.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR DEL SPEECH / DIÁLOGO CON PESTAÑAS DE VISUALIZACIÓN -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Selector de Vista: Bloques vs Speech Continuo -->
+          <div class="bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <button type="button" id="tabBlocksBtn" onclick="switchViewMode('blocks')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900 text-white shadow-sm transition">
+                Vista por Bloques Estructurados
+              </button>
+              <button type="button" id="tabContinuousBtn" onclick="switchViewMode('continuous')" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                Speech Completo Continuo
+              </button>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">
+              Marca: Global Visa
+            </span>
+          </div>
+
+          <!-- MODO 1: VISTA POR BLOQUES (GANCHO, DESARROLLO, CIERRE) -->
+          <div id="viewModeBlocks" class="p-6 sm:p-8 space-y-6">
+            <!-- Bloque 1: Gancho -->
+            <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span id="block1Badge" class="px-2.5 py-1 rounded bg-[#C5A059] text-slate-950 text-xs font-extrabold uppercase tracking-wider">
+                    GANCHO
+                  </span>
+                  <span id="block1Sub" class="text-xs font-bold text-amber-900">0 - 5 segundos | Captación de Atención</span>
+                </div>
+                <span id="hookStats" class="text-xs font-medium text-slate-500">0 palabras</span>
+              </div>
+              <p id="blockGanchoText" class="text-slate-900 text-base sm:text-lg leading-relaxed font-medium">
+                <!-- Texto dinámico -->
+              </p>
+            </div>
+
+            <!-- Bloque 2: Desarrollo -->
+            <div class="rounded-xl border border-blue-200 bg-blue-50/30 p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span id="block2Badge" class="px-2.5 py-1 rounded bg-[#0F172A] text-white text-xs font-extrabold uppercase tracking-wider">
+                    DESARROLLO
+                  </span>
+                  <span id="block2Sub" class="text-xs font-bold text-blue-950">5 - 28 segundos | Propuesta de Valor y Autoridad</span>
+                </div>
+                <span id="devStats" class="text-xs font-medium text-slate-500">0 palabras</span>
+              </div>
+              <p id="blockDesarrolloText" class="text-slate-900 text-base sm:text-lg leading-relaxed font-medium">
+                <!-- Texto dinámico -->
+              </p>
+            </div>
+
+            <!-- Bloque 3: Cierre -->
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span id="block3Badge" class="px-2.5 py-1 rounded bg-[#1E293B] text-emerald-400 border border-emerald-500/40 text-xs font-extrabold uppercase tracking-wider">
+                    CIERRE
+                  </span>
+                  <span id="block3Sub" class="text-xs font-bold text-slate-800">28 - 38 segundos | Llamado a la Acción y Ubicación</span>
+                </div>
+                <span id="closeStats" class="text-xs font-medium text-slate-500">0 palabras</span>
+              </div>
+              <p id="blockCierreText" class="text-slate-900 text-base sm:text-lg leading-relaxed font-medium">
+                <!-- Texto dinámico -->
+              </p>
+            </div>
+          </div>
+
+          <!-- MODO 2: SPEECH COMPLETO CONTINUO -->
+          <div id="viewModeContinuous" class="hidden p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center gap-4 pb-4 border-b border-slate-100 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-amber-800">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#C5A059]"></span> <span id="legendHook">Gancho (0-5s)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-blue-900">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#0F172A]"></span> <span id="legendDev">Desarrollo (5-28s)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-800">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#1E293B]"></span> <span id="legendClose">Cierre (28-38s)</span>
+              </span>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 sm:p-8 leading-loose text-base sm:text-lg text-slate-900 space-y-4">
+              <p id="continuousSpeechBody" class="font-medium"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CRONOGRAMA GENERAL DE PRODUCCIÓN (TABLA MAESTRA DE LOS 10 VIDEOS) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
+        <div>
+          <h2 class="font-display text-lg font-bold tracking-tight">Cronograma de Videos Global Visa — Matriz General de Producción</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Haga clic en cualquier fila para cargar el guion completo y su desglose de tiempos.</p>
+        </div>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-400">
+          Cierre Oficial: Tel. 5433-0484 | Edificio Forum, Zona Viva
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Orden</th>
+              <th class="py-3.5 px-5">Título del Video</th>
+              <th class="py-3.5 px-5">Categoría</th>
+              <th class="py-3.5 px-5">Enfoque Estratégico</th>
+              <th class="py-3.5 px-5">Duración y Estructura</th>
+              <th class="py-3.5 px-5">Palabras</th>
+              <th class="py-3.5 px-5 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="masterScheduleTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA CORPORATIVO -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="font-display font-bold text-white uppercase tracking-wider">Cronograma de Videos Global Visa</span>
+        <span class="mx-2 text-slate-600">|</span>
+        <span>10 Años de Experiencia en Asesoría Migratoria</span>
+      </div>
+      <div class="text-slate-300 font-medium text-center sm:text-right">
+        Tel: 5433-0484 — 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva
+      </div>
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE DATOS Y RENDERIZADO -->
+  <script>
+    // Base de datos exacta de los 15 guiones de Global Visa (10 Estudio + 5 Entrevista en Calle)
+    const videosData = [
+      {
+        id: 1,
+        category: "Estudio",
+        title: "Estudio de Perfil y Área Fuerte",
+        enfoque: "Viajar en 2027",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "¿Quieres viajar a Estados Unidos, Canadá o México este próximo año, pero te da miedo que te nieguen la visa?",
+        desarrollo: "El error más común es aplicar sin saber cuál es tu punto más fuerte. En Global Visa no improvisamos: analizamos tu perfil completo para identificar tu verdadera área fuerte de aplicación según el país y el tipo de visa que buscas. Con 10 años de experiencia, te damos un diagnóstico real y acompañamiento transparente para que vayas a la segura.",
+        cierre: "No dejes tu viaje a la suerte. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 2,
+        category: "Estudio",
+        title: "Llenado de Formulario DS-160",
+        enfoque: "USA sin errores",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Un solo dato mal puesto en tu formulario DS-160 puede costarte la visa americana antes de siquiera llegar a la entrevista.",
+        desarrollo: "Ese formulario es la base de toda tu solicitud para Estados Unidos, y llenarlo con prisas es arriesgar tu inversión. Nosotros nos encargamos del llenado profesional y preciso de tu DS-160, revisando cada detalle con total transparencia y respaldados por 10 años de experiencia. Conectamos sueños y cruzamos fronteras contigo.",
+        cierre: "Haz tu trámite bien desde el primer paso. Contáctanos al 5433-0484 o encuéntranos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 3,
+        category: "Estudio",
+        title: "Simulacro de Entrevista",
+        enfoque: "Seguridad y nervios",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Si hoy tuvieras al cónsul enfrente haciéndote preguntas difíciles, ¿sabes exactamente qué responder sin ponerte nervioso?",
+        desarrollo: "La mayoría de rechazos pasan porque la gente llega a improvisar el día de su cita. Con nuestro simulacro de entrevista en Global Visa, te preparamos de forma personalizada según tu perfil, tu visa y tu país de destino. Son 10 años de experiencia ayudándote a proyectar seguridad y claridad en esos minutos clave.",
+        cierre: "Llega preparado y con confianza. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 4,
+        category: "Estudio",
+        title: "Acercamiento de Cita",
+        enfoque: "Adelantar planes",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "¿Ya tienes tu cita programada, pero te tocó hasta dentro de muchísimo tiempo y te urge viajar antes?",
+        desarrollo: "No tienes que quedarte esperando de brazos cruzados. En Global Visa realizamos una revisión constante para el acercamiento de citas según tu tipo de visa y el país al que deseas viajar. Lo hacemos con total responsabilidad, transparencia y el respaldo de 10 años de experiencia para que tus planes no se detengan.",
+        cierre: "Adelanta tu próximo destino. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 5,
+        category: "Estudio",
+        title: "Programación de Cita",
+        enfoque: "Evitar enredos en plataformas",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "¿Llevas semanas intentando programar tu cita de visa y las plataformas solo te confunden o se traban?",
+        desarrollo: "Sabemos lo estresante que puede ser gestionar una cita migratoria por tu cuenta. En Global Visa te acompañamos paso a paso en la programación de tu cita, adaptándonos a la visa y al país que elijas, cuidando cada detalle con asesoría confiable y 10 años de experiencia.",
+        cierre: "Deja el estrés en manos de expertos. Contáctanos al 5433-0484 o te esperamos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 6,
+        category: "Estudio",
+        title: "Pago de Aranceles Migratorios",
+        enfoque: "Transparencia y cero riesgos",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Cuando se trata de pagar aranceles migratorios, un error en el proceso puede hacerte perder tu dinero y retrasar todo.",
+        desarrollo: "En Global Visa te acompañamos directamente en el pago de tus aranceles migratorios según la visa y el país a donde deseas viajar. Trabajamos con total transparencia, responsabilidad y 10 años de experiencia para que tengas la tranquilidad de que tu trámite avanza de forma segura y correcta.",
+        cierre: "Asegura cada paso de tu solicitud. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 7,
+        category: "Estudio",
+        title: "Asesoría General",
+        enfoque: "Primera vez tramitando visa",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Si es la primera vez que vas a tramitar tu visa y no tienes ni idea de por dónde empezar, escucha esto.",
+        desarrollo: "No necesitas adivinar requisitos ni arriesgarte con consejos de internet. En Global Visa te damos acompañamiento profesional y personalizado en cada etapa de tu proceso, adaptado exactamente a la visa y al país al que quieres viajar. Con 10 años de experiencia, conectamos sueños y cruzamos fronteras contigo.",
+        cierre: "Empieza tu proceso con el pie derecho. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 8,
+        category: "Estudio",
+        title: "Destinos Norteamérica",
+        enfoque: "USA, Canadá o México",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Estados Unidos, Canadá o México: ¿cuál de estos tres destinos quieres tachar de tu lista el próximo año?",
+        desarrollo: "Cada país tiene reglas distintas y evaluar bien tu caso marca la diferencia entre una visa aprobada y una negada. En Global Visa analizamos tu perfil, llenamos tus formularios, gestionamos tus citas y te preparamos para tu entrevista con total transparencia y 10 años de experiencia en trámites migratorios.",
+        cierre: "Haz realidad ese viaje que tanto planeas. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 9,
+        category: "Estudio",
+        title: "Diagnóstico vs. Improvisación",
+        enfoque: "Visas negadas anteriormente",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "¿Ya te negaron la visa una vez y estás pensando en volver a aplicar exactamente de la misma manera? ¡Detente!",
+        desarrollo: "Si vuelves a presentar lo mismo, obtendrás el mismo resultado. En Global Visa hacemos un diagnóstico profundo de tu perfil para detectar qué falló y potenciar tu verdadera área fuerte de aplicación. Con 10 años de experiencia y orientación honesta, preparamos tu caso con estrategia real.",
+        cierre: "Dale un giro a tu próxima solicitud. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 10,
+        category: "Estudio",
+        title: "Trámite Integral de Principio a Fin",
+        enfoque: "Comodidad y respaldo",
+        duration: "38 seg",
+        hookLabel: "GANCHO",
+        hookTime: "0-5s",
+        hookDesc: "0 - 5 segundos | Captación de Atención",
+        devLabel: "DESARROLLO",
+        devTime: "5-28s",
+        devDesc: "5 - 28 segundos | Propuesta de Valor y Autoridad",
+        closeLabel: "CIERRE",
+        closeTime: "28-38s",
+        closeDesc: "28 - 38 segundos | Llamado a la Acción y Ubicación",
+        widths: [15, 59, 26],
+        gancho: "Tener tu visa en mano no tiene por qué convertirse en un dolor de cabeza lleno de trámites interminables.",
+        desarrollo: "Desde el estudio de tu perfil y el llenado de formularios, hasta el pago de aranceles, programación de cita y simulacro de entrevista. En Global Visa te acompañamos en absolutamente todo el camino con 10 años de experiencia, responsabilidad y atención a cada detalle.",
+        cierre: "Tu próximo destino empieza hoy. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 11,
+        category: "Entrevista en Calle",
+        title: "¿A quién te llevarías? - Destinos",
+        enfoque: "Destinos USA, Canadá, México",
+        duration: "35 seg",
+        hookLabel: "GANCHO / ABORDAJE",
+        hookTime: "0-8s",
+        hookDesc: "0 - 8 segundos | Abordaje en Calle (Vox Pop)",
+        devLabel: "DESARROLLO / SEGUIMIENTO",
+        devTime: "8-20s",
+        devDesc: "8 - 20 segundos | Dinámica y Reacción en Cámara",
+        closeLabel: "CIERRE A CÁMARA",
+        closeTime: "20-35s",
+        closeDesc: "20 - 35 segundos | Corte Rápido a Cámara y Conversión",
+        widths: [23, 34, 43],
+        gancho: "Rápido: si mañana te aprueban la visa, ¿a dónde te vas primero: Estados Unidos, Canadá o México?",
+        desarrollo: "¿Y te llevas a tu pareja o amigo, o te vas solo? (Nota de dirección: ideal para parejas o amigos; siempre genera risas o reclamos divertidos en cámara).",
+        cierre: "Soñar es gratis, pero sacar la visa sin asesoría cuesta caro. En Global Visa analizamos tu perfil para que viajes en 2027 a la segura. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 12,
+        category: "Entrevista en Calle",
+        title: "El boleto gratis",
+        enfoque: "Estudio de Perfil",
+        duration: "32 seg",
+        hookLabel: "GANCHO / PREGUNTA",
+        hookTime: "0-8s",
+        hookDesc: "0 - 8 segundos | Pregunta Directa en Calle",
+        devLabel: "DESARROLLO / POR QUÉ FUNCIONA",
+        devTime: "8-18s",
+        devDesc: "8 - 18 segundos | Dinámica y Reacción en Cámara",
+        closeLabel: "CIERRE A CÁMARA",
+        closeTime: "18-32s",
+        closeDesc: "18 - 32 segundos | Llamado a la Acción y Ubicación",
+        widths: [25, 31, 44],
+        gancho: "Rápido: si te regalo un boleto de avión hoy mismo, ¿te vas a conocer Estados Unidos, Canadá o México?",
+        desarrollo: "Todo el mundo tiene una respuesta instantánea. (Nota de dirección: capturar la reacción inmediata antes del corte).",
+        cierre: "Todos queremos viajar, pero el 90% no sabe si califica para la visa. En Global Visa analizamos tu perfil para decirte cómo aplicar bien. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 13,
+        category: "Entrevista en Calle",
+        title: "¿A quién llevarías? - Asesoría",
+        enfoque: "Asesoría General",
+        duration: "32 seg",
+        hookLabel: "GANCHO / PREGUNTA",
+        hookTime: "0-8s",
+        hookDesc: "0 - 8 segundos | Pregunta Emotiva en Calle",
+        devLabel: "DESARROLLO / POR QUÉ FUNCIONA",
+        devTime: "8-18s",
+        devDesc: "8 - 18 segundos | Conexión Emocional y Espontaneidad",
+        closeLabel: "CIERRE A CÁMARA",
+        closeTime: "18-32s",
+        closeDesc: "18 - 32 segundos | Llamado a la Acción y Ubicación",
+        widths: [25, 31, 44],
+        gancho: "Si pudieras sacar de viaje fuera del país a una sola persona, ¿a quién te llevas?",
+        desarrollo: "Es emotivo y divertido; nadie necesita saber de leyes migratorias para decir \"a mi mamá\" o \"a mi novia\".",
+        cierre: "Hacer realidad ese viaje no tiene por qué ser complicado aunque nunca hayas sacado visa. En Global Visa te guiamos desde cero con 10 años de experiencia. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 14,
+        category: "Entrevista en Calle",
+        title: "La primera vez en avión",
+        enfoque: "Servicio Integral",
+        duration: "32 seg",
+        hookLabel: "GANCHO / PREGUNTA",
+        hookTime: "0-8s",
+        hookDesc: "0 - 8 segundos | Pregunta Aspiracional en Calle",
+        devLabel: "DESARROLLO / POR QUÉ FUNCIONA",
+        devTime: "8-18s",
+        devDesc: "8 - 18 segundos | Respuestas Genuinas y Sueños de Viaje",
+        closeLabel: "CIERRE A CÁMARA",
+        closeTime: "18-32s",
+        closeDesc: "18 - 32 segundos | Llamado a la Acción y Ubicación",
+        widths: [25, 31, 44],
+        gancho: "Dime la verdad: ¿cuál es el lugar fuera de Guatemala que más ganas tienes de conocer antes de morir?",
+        desarrollo: "Apela a los sueños y genera respuestas muy genuinas (Disney, Nueva York, las cataratas, etc.).",
+        cierre: "Que el papeleo no te frene. En Global Visa nos encargamos de todo tu proceso de visa de principio a fin, con total transparencia. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      },
+      {
+        id: 15,
+        category: "Entrevista en Calle",
+        title: "¿Solo o acompañado?",
+        enfoque: "Simulacro de Entrevista",
+        duration: "32 seg",
+        hookLabel: "GANCHO / PREGUNTA",
+        hookTime: "0-8s",
+        hookDesc: "0 - 8 segundos | Pregunta Situacional en Calle",
+        devLabel: "DESARROLLO / POR QUÉ FUNCIONA",
+        devTime: "8-18s",
+        devDesc: "8 - 18 segundos | Empatía con Situación Cotidiana",
+        closeLabel: "CIERRE A CÁMARA",
+        closeTime: "18-32s",
+        closeDesc: "18 - 32 segundos | Llamado a la Acción y Ubicación",
+        widths: [25, 31, 44],
+        gancho: "¿Qué te da más nervios: hablar en público o que te hagan una entrevista de trabajo en otro idioma?",
+        desarrollo: "Es una situación cotidiana que todos han sentido.",
+        cierre: "Imagínate esos mismos nervios frente al cónsul. En Global Visa te preparamos con un simulacro real para que respondas con total seguridad. Contáctanos al 5433-0484 o visítanos en la 3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva."
+      }
+    ];
+
+    // Lista curada de palabras y frases fundamentales de autoridad, servicio y conversión
+    const fundamentalKeywords = [
+      "3ra avenida 10-80 zona 10, Edificio Forum, Zona Viva",
+      "5433-0484",
+      "Global Visa",
+      "10 años de experiencia",
+      "área fuerte de aplicación",
+      "área fuerte",
+      "diagnóstico profundo",
+      "diagnóstico real",
+      "acompañamiento transparente",
+      "acompañamiento profesional y personalizado",
+      "total transparencia",
+      "transparencia",
+      "responsabilidad",
+      "formulario DS-160",
+      "DS-160",
+      "llenado profesional y preciso",
+      "llenado de formularios",
+      "Conectamos sueños y cruzamos fronteras contigo",
+      "conectamos sueños y cruzamos fronteras contigo",
+      "simulacro de entrevista",
+      "proyectar seguridad y claridad",
+      "acercamiento de citas",
+      "revisión constante",
+      "programación de tu cita",
+      "programación de cita",
+      "asesoría confiable",
+      "aranceles migratorios",
+      "pago de aranceles",
+      "Estados Unidos, Canadá o México",
+      "Estados Unidos",
+      "visa americana",
+      "visa aprobada",
+      "estrategia real",
+      "estudio de tu perfil",
+      "perfil completo",
+      "trámites migratorios"
+    ];
+
+    let currentVideoId = 1;
+    let currentViewMode = 'blocks';
+    let currentCategoryFilter = 'all';
+    let highlightEnabled = true;
+    let tpFontSize = 28;
+    let tpScrollInterval = null;
+
+    // Obtener la lista filtrada según la pestaña activa
+    function getFilteredVideos() {
+      if (currentCategoryFilter === 'all') return videosData;
+      return videosData.filter(v => v.category === currentCategoryFilter);
+    }
+
+    // Cambiar filtro de categoría
+    function setCategoryFilter(category) {
+      currentCategoryFilter = category;
+      const btnAll = document.getElementById('filterAllBtn');
+      const btnEstudio = document.getElementById('filterEstudioBtn');
+      const btnCalle = document.getElementById('filterCalleBtn');
+
+      const activeClass = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#0F172A] text-white shadow-sm transition';
+      const inactiveClass = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+      btnAll.className = category === 'all' ? activeClass : inactiveClass;
+      btnEstudio.className = category === 'Estudio' ? activeClass : inactiveClass;
+      btnCalle.className = category === 'Entrevista en Calle' ? activeClass : inactiveClass;
+
+      const filtered = getFilteredVideos();
+      renderLists(filtered);
+
+      if (!filtered.some(v => v.id === currentVideoId) && filtered.length > 0) {
+        selectVideo(filtered[0].id);
+      } else {
+        selectVideo(currentVideoId);
+      }
+    }
+
+    // Activar o desactivar resaltado de palabras clave
+    function toggleKeywordHighlights() {
+      highlightEnabled = !highlightEnabled;
+      const ind = document.getElementById('toggleKeywordsIndicator');
+      const txt = document.getElementById('toggleKeywordsText');
+
+      if (highlightEnabled) {
+        ind.className = 'w-2.5 h-2.5 rounded-full bg-[#C5A059]';
+        txt.textContent = 'Resaltado: Activo';
+      } else {
+        ind.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        txt.textContent = 'Resaltado: Inactivo';
+      }
+
+      selectVideo(currentVideoId);
+    }
+
+    // Función para contar palabras de un texto
+    function countWords(text) {
+      return text.trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    // Función para resaltar palabras fundamentales sin romper etiquetas HTML
+    function highlightKeywords(text) {
+      if (!highlightEnabled) return text;
+      const sortedKeywords = [...fundamentalKeywords].sort((a, b) => b.length - a.length);
+      const escaped = sortedKeywords.map(kw => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+
+      return text.replace(regex, (match) => {
+        return `<mark class="bg-amber-100/90 text-slate-950 font-bold px-1.5 py-0.5 rounded border-b-2 border-[#C5A059]">${match}</mark>`;
+      });
+    }
+
+    // Renderizar select, panel lateral y tabla maestra
+    function renderLists(list) {
+      const dropdown = document.getElementById('videoDropdown');
+      const sidebarList = document.getElementById('sidebarVideoList');
+      const tableBody = document.getElementById('masterScheduleTableBody');
+
+      document.getElementById('sidebarSubtitle').textContent = `Mostrando ${list.length} guiones`;
+      document.getElementById('sidebarCountBadge').textContent = `${list.length} ${list.length === 1 ? 'VIDEO' : 'VIDEOS'}`;
+
+      dropdown.innerHTML = '';
+      sidebarList.innerHTML = '';
+      tableBody.innerHTML = '';
+
+      list.forEach((video) => {
+        const numFormatted = String(video.id).padStart(2, '0');
+        const totalWords = countWords(`${video.gancho} ${video.desarrollo} ${video.cierre}`);
+        const isCalle = video.category === 'Entrevista en Calle';
+
+        // 1. Opción en Select
+        const option = document.createElement('option');
+        option.value = video.id;
+        option.textContent = `Video ${numFormatted} [${video.category}]: ${video.title}`;
+        dropdown.appendChild(option);
+
+        // 2. Elemento en Panel Lateral
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.id = `sidebar-item-${video.id}`;
+        itemBtn.onclick = () => selectVideo(video.id);
+        itemBtn.className = 'w-full text-left px-5 py-4 hover:bg-slate-50 transition flex items-start gap-3.5 focus:outline-none';
+        itemBtn.innerHTML = `
+          <span id="sidebar-num-${video.id}" class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-display font-bold text-xs flex items-center justify-center mt-0.5">
+            ${numFormatted}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-title-${video.id}" class="text-sm font-bold text-slate-900 truncate">${video.title}</p>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">Enfoque: ${video.enfoque}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${isCalle ? 'bg-[#C5A059]/20 text-amber-900 border border-[#C5A059]/40' : 'bg-[#0F172A]/10 text-[#0F172A]'}">${isCalle ? 'Calle' : 'Estudio'}</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">${video.duration}</span>
+              <span class="text-[10px] font-medium text-slate-400">${totalWords} pal.</span>
+            </div>
+          </div>
+        `;
+        sidebarList.appendChild(itemBtn);
+
+        // 3. Fila en Cronograma General (Tabla Maestra)
+        const tr = document.createElement('tr');
+        tr.id = `table-row-${video.id}`;
+        tr.onclick = () => {
+          selectVideo(video.id);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        tr.className = 'hover:bg-blue-50/40 cursor-pointer transition';
+        tr.innerHTML = `
+          <td class="py-4 px-5 font-display font-bold text-slate-900">Video ${numFormatted}</td>
+          <td class="py-4 px-5 font-semibold text-slate-900">${video.title}</td>
+          <td class="py-4 px-5">
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${isCalle ? 'bg-[#C5A059]/20 text-amber-950 border border-[#C5A059]/50' : 'bg-[#0F172A] text-white'}">
+              ${video.category}
+            </span>
+          </td>
+          <td class="py-4 px-5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+              ${video.enfoque}
+            </span>
+          </td>
+          <td class="py-4 px-5">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
+              <span class="font-bold text-slate-900 mr-1">${video.duration}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${video.hookTime}</span>
+              <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-950 font-bold">${video.devTime}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-900 font-bold">${video.closeTime}</span>
+            </div>
+          </td>
+          <td class="py-4 px-5 text-xs font-semibold text-slate-600">${totalWords} pal.</td>
+          <td class="py-4 px-5 text-right">
+            <span class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-blue-900 transition">
+              Ver Guion
+            </span>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    // Inicializar aplicación
+    function initApp() {
+      renderLists(getFilteredVideos());
+      selectVideo(1);
+    }
+
+    // Seleccionar y renderizar un video específico
+    function selectVideo(id) {
+      currentVideoId = id;
+      const video = videosData.find(v => v.id === id);
+      if (!video) return;
+
+      const numFormatted = String(video.id).padStart(2, '0');
+      const dropdown = document.getElementById('videoDropdown');
+      if (dropdown.querySelector(`option[value="${id}"]`)) {
+        dropdown.value = id;
+      }
+
+      // Actualizar estados visuales en los elementos visibles
+      getFilteredVideos().forEach(v => {
+        const sidebarItem = document.getElementById(`sidebar-item-${v.id}`);
+        const sidebarNum = document.getElementById(`sidebar-num-${v.id}`);
+        const sidebarTitle = document.getElementById(`sidebar-title-${v.id}`);
+        const tableRow = document.getElementById(`table-row-${v.id}`);
+
+        if (!sidebarItem || !tableRow) return;
+
+        if (v.id === id) {
+          sidebarItem.classList.add('bg-blue-50/70', 'border-l-4', 'border-blue-900');
+          sidebarNum.classList.remove('bg-slate-100', 'text-slate-700');
+          sidebarNum.classList.add('bg-blue-900', 'text-white');
+          sidebarTitle.classList.add('text-blue-950');
+          tableRow.classList.add('bg-blue-50/60');
+        } else {
+          sidebarItem.classList.remove('bg-blue-50/70', 'border-l-4', 'border-blue-900');
+          sidebarNum.classList.add('bg-slate-100', 'text-slate-700');
+          sidebarNum.classList.remove('bg-blue-900', 'text-white');
+          sidebarTitle.classList.remove('text-blue-950');
+          tableRow.classList.remove('bg-blue-50/60');
+        }
+      });
+
+      // Conteo de palabras
+      const hookWords = countWords(video.gancho);
+      const devWords = countWords(video.desarrollo);
+      const closeWords = countWords(video.cierre);
+      const totalWords = hookWords + devWords + closeWords;
+
+      // Actualizar cabecera del panel de detalle
+      document.getElementById('activeVideoBadge').textContent = `Video ${numFormatted} de ${videosData.length}`;
+      document.getElementById('activeVideoCategory').textContent = video.category;
+      document.getElementById('activeVideoFocus').textContent = `Enfoque: ${video.enfoque}`;
+      document.getElementById('activeWordCount').textContent = `${totalWords} palabras totales`;
+      document.getElementById('activeVideoTitle').textContent = video.title;
+
+      // Actualizar cronograma visual proporcional
+      document.getElementById('timelineHeading').textContent = `Cronograma de Tiempos del Video (Duración Total: ${video.duration})`;
+      document.getElementById('timelineStyleNote').textContent = video.category === 'Estudio' ? 'Formato Estudio — Ritmo Natural' : 'Formato Entrevista en Calle — Vox Pop';
+
+      document.getElementById('timelineSegHook').style.width = `${video.widths[0]}%`;
+      document.getElementById('timelineSegDev').style.width = `${video.widths[1]}%`;
+      document.getElementById('timelineSegClose').style.width = `${video.widths[2]}%`;
+
+      document.getElementById('tlHookTitle').textContent = video.hookLabel;
+      document.getElementById('tlHookTime').textContent = video.hookTime;
+      document.getElementById('tlDevTitle').textContent = video.devLabel;
+      document.getElementById('tlDevTime').textContent = video.devTime;
+      document.getElementById('tlCloseTitle').textContent = video.closeLabel;
+      document.getElementById('tlCloseTime').textContent = video.closeTime;
+
+      // Actualizar etiquetas de bloques
+      document.getElementById('block1Badge').textContent = video.hookLabel;
+      document.getElementById('block1Sub').textContent = video.hookDesc;
+      document.getElementById('block2Badge').textContent = video.devLabel;
+      document.getElementById('block2Sub').textContent = video.devDesc;
+      document.getElementById('block3Badge').textContent = video.closeLabel;
+      document.getElementById('block3Sub').textContent = video.closeDesc;
+
+      // Leyenda de vista continua
+      document.getElementById('legendHook').textContent = `${video.hookLabel} (${video.hookTime})`;
+      document.getElementById('legendDev').textContent = `${video.devLabel} (${video.devTime})`;
+      document.getElementById('legendClose').textContent = `${video.closeLabel} (${video.closeTime})`;
+
+      // Actualizar bloques estructurados con resaltado de palabras fundamentales
+      document.getElementById('hookStats').textContent = `${hookWords} palabras`;
+      document.getElementById('devStats').textContent = `${devWords} palabras`;
+      document.getElementById('closeStats').textContent = `${closeWords} palabras`;
+
+      document.getElementById('blockGanchoText').innerHTML = highlightKeywords(video.gancho);
+      document.getElementById('blockDesarrolloText').innerHTML = highlightKeywords(video.desarrollo);
+      document.getElementById('blockCierreText').innerHTML = highlightKeywords(video.cierre);
+
+      // Actualizar vista continua manteniendo indicadores de bloque y palabras fundamentales
+      document.getElementById('continuousSpeechBody').innerHTML = `
+        <span class="inline-block px-2 py-0.5 mr-1 rounded bg-[#C5A059] text-slate-950 text-[11px] font-bold uppercase tracking-wider align-middle">${video.hookLabel} ${video.hookTime}</span>
+        <span class="text-slate-900">${highlightKeywords(video.gancho)}</span>
+        <span class="inline-block px-2 py-0.5 mx-1.5 rounded bg-[#0F172A] text-white text-[11px] font-bold uppercase tracking-wider align-middle">${video.devLabel} ${video.devTime}</span>
+        <span class="text-slate-900">${highlightKeywords(video.desarrollo)}</span>
+        <span class="inline-block px-2 py-0.5 mx-1.5 rounded bg-[#1E293B] text-emerald-400 text-[11px] font-bold uppercase tracking-wider align-middle">${video.closeLabel} ${video.closeTime}</span>
+        <span class="text-slate-900">${highlightKeywords(video.cierre)}</span>
+      `;
+    }
+
+    // Navegación Anterior / Siguiente respetando el filtro activo
+    function navigateVideo(delta) {
+      const list = getFilteredVideos();
+      const idx = list.findIndex(v => v.id === currentVideoId);
+      if (idx === -1 && list.length > 0) {
+        selectVideo(list[0].id);
+        return;
+      }
+      let nextIdx = idx + delta;
+      if (nextIdx < 0) nextIdx = list.length - 1;
+      if (nextIdx >= list.length) nextIdx = 0;
+      selectVideo(list[nextIdx].id);
+    }
+
+    // Alternar entre Vista por Bloques y Speech Continuo
+    function switchViewMode(mode) {
+      currentViewMode = mode;
+      const blocksEl = document.getElementById('viewModeBlocks');
+      const continuousEl = document.getElementById('viewModeContinuous');
+      const btnBlocks = document.getElementById('tabBlocksBtn');
+      const btnContinuous = document.getElementById('tabContinuousBtn');
+
+      if (mode === 'blocks') {
+        blocksEl.classList.remove('hidden');
+        continuousEl.classList.add('hidden');
+        btnBlocks.className = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900 text-white shadow-sm transition';
+        btnContinuous.className = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      } else {
+        blocksEl.classList.add('hidden');
+        continuousEl.classList.remove('hidden');
+        btnContinuous.className = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900 text-white shadow-sm transition';
+        btnBlocks.className = 'px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      }
+    }
+
+    // Copiar Speech Completo al portapapeles usando document.execCommand('copy')
+    function copyFullSpeech() {
+      const video = videosData.find(v => v.id === currentVideoId);
+      if (!video) return;
+
+      const numFormatted = String(video.id).padStart(2, '0');
+      const formattedText = [
+        `CRONOGRAMA DE VIDEOS GLOBAL VISA — VIDEO ${numFormatted} [${video.category.toUpperCase()}]: ${video.title.toUpperCase()}`,
+        `Enfoque: ${video.enfoque} | Duración: ${video.duration}`,
+        ``,
+        `[${video.hookLabel} | ${video.hookTime}]`,
+        video.gancho,
+        ``,
+        `[${video.devLabel} | ${video.devTime}]`,
+        video.desarrollo,
+        ``,
+        `[${video.closeLabel} | ${video.closeTime}]`,
+        video.cierre
+      ].join('\n');
+
+      const textArea = document.createElement('textarea');
+      textArea.value = formattedText;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(`Guion ${numFormatted} ("${video.title}") copiado al portapapeles`);
+      } catch (err) {
+        showToast('No se pudo copiar el texto automáticamente');
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+
+    // Notificación visual corporativa
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 300);
+      }, 3200);
+    }
+
+    // Funciones del Modo Teleprompter / Lectura
+    function openTeleprompter() {
+      const video = videosData.find(v => v.id === currentVideoId);
+      if (!video) return;
+
+      const numFormatted = String(video.id).padStart(2, '0');
+      document.getElementById('tpTitle').textContent = `Video ${numFormatted}: ${video.title} (${video.enfoque})`;
+      document.getElementById('tpGancho').textContent = video.gancho;
+      document.getElementById('tpDesarrollo').textContent = video.desarrollo;
+      document.getElementById('tpCierre').textContent = video.cierre;
+
+      const scrollArea = document.getElementById('tpScrollArea');
+      scrollArea.scrollTop = 0;
+
+      document.getElementById('teleprompterModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeTeleprompter() {
+      stopAutoScroll();
+      document.getElementById('teleprompterModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function adjustFontSize(delta) {
+      tpFontSize = Math.min(48, Math.max(18, tpFontSize + delta));
+      document.getElementById('tpFontSizeLabel').textContent = `${tpFontSize}px`;
+      ['tpGancho', 'tpDesarrollo', 'tpCierre'].forEach(id => {
+        document.getElementById(id).style.fontSize = `${tpFontSize}px`;
+      });
+    }
+
+    function toggleAutoScroll() {
+      if (tpScrollInterval) {
+        stopAutoScroll();
+      } else {
+        const btn = document.getElementById('tpScrollToggle');
+        const area = document.getElementById('tpScrollArea');
+        btn.textContent = 'Pausar Desplazamiento';
+        btn.classList.replace('bg-blue-900', 'bg-amber-600');
+        btn.classList.replace('hover:bg-blue-800', 'hover:bg-amber-700');
+
+        tpScrollInterval = setInterval(() => {
+          area.scrollTop += 1;
+          if (area.scrollTop + area.clientHeight >= area.scrollHeight - 2) {
+            stopAutoScroll();
+          }
+        }, 35);
+      }
+    }
+
+    function stopAutoScroll() {
+      if (tpScrollInterval) {
+        clearInterval(tpScrollInterval);
+        tpScrollInterval = null;
+      }
+      const btn = document.getElementById('tpScrollToggle');
+      btn.textContent = 'Iniciar Desplazamiento';
+      btn.classList.replace('bg-amber-600', 'bg-blue-900');
+      btn.classList.replace('hover:bg-amber-700', 'hover:bg-blue-800');
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
